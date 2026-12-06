@@ -15,6 +15,7 @@ import RequestInputPanel from "./components/RequestInputPanel";
 import RequirementsBuckets from "./components/RequirementsBuckets";
 import IntelligenceHub from "./components/IntelligenceHub";
 import EditableBriefView from "./components/EditableBriefView";
+import WelcomeHero from "./components/WelcomeHero";
 
 const TABS = [
   { id: "buckets", label: "Scope", icon: Layers },
@@ -214,6 +215,12 @@ export default function App() {
     setPendingAnchor(anchorId);
   };
 
+  const handleStartRequest = () => {
+    const requestInput = document.getElementById("client-request-input");
+    requestInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => requestInput?.focus(), 350);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F6F3] text-stone-900">
       {/* Classic Editorial Studio Top Bar */}
@@ -300,6 +307,8 @@ export default function App() {
               <strong>Security Notice:</strong> Instruction-override patterns were detected inside the pasted client text and safely neutralized as untrusted data.
             </div>
           )}
+
+          {!hasAnalysis && <WelcomeHero onStart={handleStartRequest} />}
 
           <WorkflowStepper
             hasAnalysis={hasAnalysis}
