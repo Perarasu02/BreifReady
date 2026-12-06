@@ -51,3 +51,25 @@ Frontend runs at `http://localhost:5173` (with `/api` proxied to `127.0.0.1:5000
 .\backend\.venv\Scripts\python.exe -m pytest backend/tests -v
 cd frontend; npm run build
 ```
+
+## Deploying the Frontend to Vercel
+
+The recommended setup deploys the Vite frontend to Vercel and the Flask API to a persistent host. The API uses SQLite, so do not run it as a Vercel serverless function with a local database file; serverless filesystem data is not durable or shared between instances.
+
+### 1. Deploy the Flask API on Render
+
+1. Import this GitHub repository into Render as a Blueprint and use the repository's `render.yaml`.
+2. Set `CORS_ORIGINS` to the exact Vercel site origin (for example, `https://your-site.vercel.app`; do not include `/api`). After the first Vercel deployment, update this value if needed and redeploy the API.
+3. Optionally add `GEMINI_API_KEY` in Render's environment settings. Keep provider keys on the backend only; never add them to Vercel frontend variables.
+4. The Render configuration mounts persistent storage at `/var/data` and stores the database at `/var/data/briefready.db`. Persistent disks may require a paid Render plan.
+
+### 2. Deploy the frontend on Vercel
+
+1. Import the same GitHub repository into Vercel.
+2. Set the project **Root Directory** to `frontend`, with build command `npm run build` and output directory `dist`.
+3. Add the environment variable `VITE_API_BASE_URL` with the Render API address ending in `/api`, for example `https://your-api.onrender.com/api`.
+4. Deploy or redeploy the frontend after setting the variable.
+
+### Important security limitation
+
+The current API does not require user authentication. Anyone who can reach the API may be able to view, change, or delete its shared projects. Treat a public deployment as a demo only; do not store real or confidential client requests until authentication and authorization have been implemented and verified.

@@ -2,7 +2,8 @@
  * REST API client for BriefReady Flask backend.
  */
 
-const API_BASE = "/api";
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE = (configuredApiBase || "/api").replace(/\/$/, "");
 
 async function requestJson(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
